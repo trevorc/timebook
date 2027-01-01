@@ -455,7 +455,9 @@ style (--format=plain) or csv --format=csv")
 def format_csv(db, sheet, where):
     import csv
 
-    writer = csv.writer(sys.stdout)
+    # Windows text-mode stdout translates LF to CRLF on write.
+    terminator = '\n' if sys.platform == 'win32' else csv.excel.lineterminator
+    writer = csv.writer(sys.stdout, lineterminator=terminator)
     writer.writerow(('Start', 'End', 'Length', 'Description'))
     db.execute(u'''
     select
